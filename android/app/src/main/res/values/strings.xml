@@ -1,3 +1,17 @@
 <resources>
     <string name="app_name">Dev Radar</string>
+    <string name="feed_tab">Feed</string>
+    <string name="feed_title">Dein News-Feed</string>
+    <string name="feed_subtitle">Neue Artikel aus der DEV Community</string>
+    <string name="feed_refresh">Aktualisieren</string>
+    <string name="feed_loading">Artikel werden geladen …</string>
+    <string name="feed_empty">Noch keine Artikel verfügbar.</string>
+    <string name="feed_network_error">Die Artikel konnten nicht geladen werden. Prüfe deine Internetverbindung und versuche es erneut.</string>
+    <string name="feed_data_error">Die Artikeldaten konnten nicht verarbeitet werden. Versuche es später erneut.</string>
+    <string name="feed_retry">Erneut versuchen</string>
+    <string name="feed_load_more">Mehr laden</string>
+    <string name="feed_end">Alle verfügbaren Artikel geladen.</string>
+    <string name="feed_source">DEV Community</string>
+    <string name="feed_open_article">Im Browser lesen</string>
+    <string name="feed_open_error">Der Artikel konnte nicht im Browser geöffnet werden.</string>
 </resources>

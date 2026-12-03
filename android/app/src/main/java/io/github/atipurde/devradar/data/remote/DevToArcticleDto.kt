@@ -11,5 +11,7 @@ data class DevToArticleDto(
     val url: String,
 
     @SerialName("tag_list")
-    val tags: List<String> = emptyList()
+    val tags: List<String> = emptyList(),
+
+    val description: String? = null
 )
