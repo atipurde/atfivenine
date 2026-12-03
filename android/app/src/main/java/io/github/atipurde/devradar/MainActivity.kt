@@ -1,6 +1,10 @@
 package io.github.atipurde.devradar
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -13,7 +17,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
+import io.github.atipurde.devradar.ui.feed.FeedScreen
+import io.github.atipurde.devradar.ui.feed.FeedViewModel
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -34,12 +42,28 @@ import io.github.atipurde.devradar.ui.trends.TrendsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
+    private fun openArticle(url: String) {
+        val uri = Uri.parse(url)
+        if (uri.scheme !in setOf("https", "http") || uri.host.isNullOrBlank()) {
+            Toast.makeText(this, R.string.feed_open_error, Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.feed_open_error, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
         setContent {
             DevRadarTheme {
+                val feedViewModel: FeedViewModel = viewModel()
+                val feedUiState by feedViewModel.uiState.collectAsStateWithLifecycle()
+                val feedListState = rememberLazyListState()
                 val interestsViewModel: InterestsViewModel = viewModel()
                 val uiState by interestsViewModel.uiState.collectAsStateWithLifecycle()
                 val trendsViewModel: TrendsViewModel = viewModel()
@@ -57,11 +81,16 @@ class MainActivity : ComponentActivity() {
                             Tab(
                                 selected = selectedTab == 0,
                                 onClick = { selectedTab = 0 },
-                                text = { Text("Interessen") }
+                                text = { Text(stringResource(R.string.feed_tab)) }
                             )
                             Tab(
                                 selected = selectedTab == 1,
                                 onClick = { selectedTab = 1 },
+                                text = { Text("Interessen") }
+                            )
+                            Tab(
+                                selected = selectedTab == 2,
+                                onClick = { selectedTab = 2 },
                                 text = { Text("Trends") }
                             )
                         }
@@ -75,7 +104,16 @@ class MainActivity : ComponentActivity() {
                         val errorMessage = uiState.errorMessage
 
                         when {
-                            selectedTab == 1 -> {
+                            selectedTab == 0 -> {
+                                FeedScreen(
+                                    uiState = feedUiState,
+                                    onRefresh = feedViewModel::refresh,
+                                    onLoadMore = feedViewModel::loadMore,
+                                    onOpenArticle = ::openArticle,
+                                    listState = feedListState
+                                )
+                            }
+                            selectedTab == 2 -> {
                                 val trendsErrorMessage = trendsUiState.errorMessage
 
                                 when {

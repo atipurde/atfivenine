@@ -8,20 +8,24 @@ import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-class DevToApiClient {
-
-    private val client = OkHttpClient()
+class DevToApiClient(
+    private val client: OkHttpClient = OkHttpClient()
+) {
+    companion object {
+        const val PAGE_SIZE = 10
+    }
 
     private val json = Json {
         ignoreUnknownKeys = true
     }
 
-    suspend fun fetchLatestArticles(): List<DevToArticleDto> {
+    suspend fun fetchLatestArticles(page: Int = 1): List<DevToArticleDto> {
+        require(page > 0) { "Page must be positive" }
 
         return withContext(Dispatchers.IO) {
 
             val request = Request.Builder()
-                .url("https://dev.to/api/articles/latest?per_page=10")
+                .url("https://dev.to/api/articles/latest?per_page=$PAGE_SIZE&page=$page")
                 .build()
 
             client.newCall(request).execute().use { response ->
