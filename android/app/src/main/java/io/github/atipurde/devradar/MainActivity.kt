@@ -39,6 +39,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.github.atipurde.devradar.ui.trends.TrendsScreen
 import io.github.atipurde.devradar.ui.trends.TrendsViewModel
+import androidx.compose.runtime.remember
+import io.github.atipurde.devradar.domain.relevance.RelevanceScorer
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
@@ -105,8 +107,24 @@ class MainActivity : ComponentActivity() {
 
                         when {
                             selectedTab == 0 -> {
+                                val articles = feedUiState.articles
+                                val selectedInterests = uiState.selectedInterests
+
+                                val sortedArticles = remember(articles, selectedInterests) {
+                                    if (selectedInterests.isEmpty()) {
+                                        articles
+                                    } else {
+                                        RelevanceScorer.sortByRelevance(
+                                            articles = articles,
+                                            selectedInterests = selectedInterests,
+                                            titleOf = { it.title },
+                                            tagsOf = { it.tags }
+                                        )
+                                    }
+                                }
+
                                 FeedScreen(
-                                    uiState = feedUiState,
+                                    uiState = feedUiState.copy(articles = sortedArticles),
                                     onRefresh = feedViewModel::refresh,
                                     onLoadMore = feedViewModel::loadMore,
                                     onOpenArticle = ::openArticle,
