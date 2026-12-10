@@ -191,7 +191,10 @@ class MainActivity : ComponentActivity() {
                             else -> {
                                 InterestsScreen(
                                     selectedInterests = uiState.selectedInterests,
-                                    onInterestToggle = interestsViewModel::toggleInterest
+                                    customInterests = uiState.customInterests,
+                                    onInterestToggle = interestsViewModel::toggleInterest,
+                                    onAddCustomInterest = interestsViewModel::addCustomInterest,
+                                    onRemoveCustomInterest = interestsViewModel::removeCustomInterest
                                 )
                             }
                         }

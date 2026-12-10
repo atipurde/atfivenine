@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 
 data class InterestsUiState(
     val selectedInterests: Set<String> = emptySet(),
+    val customInterests: Set<String> = emptySet(),
     val isLoading: Boolean = true,
     val errorMessage: String? = null
 )
@@ -39,10 +40,11 @@ class InterestsViewModel(application: Application) : AndroidViewModel(applicatio
 
         loadingJob = viewModelScope.launch {
             try {
-                repository.selectedInterests.collect { selected ->
+                repository.interests.collect { stored ->
                     _uiState.update {
                         it.copy(
-                            selectedInterests = selected,
+                            selectedInterests = stored.selectedInterests,
+                            customInterests = stored.customInterests,
                             isLoading = false,
                             errorMessage = null
                         )
@@ -54,6 +56,38 @@ class InterestsViewModel(application: Application) : AndroidViewModel(applicatio
                         isLoading = false,
                         errorMessage = "Die Interessen konnten nicht geladen werden."
                     )
+                }
+            }
+        }
+    }
+
+    fun addCustomInterest(tag: String) {
+        if (_uiState.value.isLoading || _uiState.value.errorMessage != null) {
+            return
+        }
+
+        viewModelScope.launch {
+            try {
+                repository.addCustomInterest(tag)
+            } catch (exception: IOException) {
+                _uiState.update {
+                    it.copy(errorMessage = "Der Tag konnte nicht gespeichert werden.")
+                }
+            }
+        }
+    }
+
+    fun removeCustomInterest(tag: String) {
+        if (_uiState.value.isLoading || _uiState.value.errorMessage != null) {
+            return
+        }
+
+        viewModelScope.launch {
+            try {
+                repository.removeCustomInterest(tag)
+            } catch (exception: IOException) {
+                _uiState.update {
+                    it.copy(errorMessage = "Der Tag konnte nicht entfernt werden.")
                 }
             }
         }
