@@ -1,12 +1,17 @@
-
 package io.github.atipurde.devradar.data.remote
 
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+
+data class ArticlePage(
+    val articles: List<DevToArticleDto>,
+    val hasMore: Boolean
+)
 
 class DevToApiClient(
     private val client: OkHttpClient = OkHttpClient()
@@ -22,10 +27,40 @@ class DevToApiClient(
     suspend fun fetchLatestArticles(page: Int = 1): List<DevToArticleDto> {
         require(page > 0) { "Page must be positive" }
 
+        return fetchArticles(
+            "https://dev.to/api/articles/latest?per_page=$PAGE_SIZE&page=$page"
+        )
+    }
+
+    suspend fun fetchArticlesForTags(
+        tags: Set<String>,
+        page: Int = 1
+    ): ArticlePage {
+        require(page > 0) { "Page must be positive" }
+        require(tags.isNotEmpty()) { "At least one tag is required" }
+
+        val pages = tags.sorted().map { tag ->
+            val url = "https://dev.to/api/articles".toHttpUrl()
+                .newBuilder()
+                .addQueryParameter("tag", tag)
+                .addQueryParameter("per_page", PAGE_SIZE.toString())
+                .addQueryParameter("page", page.toString())
+                .build()
+
+            fetchArticles(url.toString())
+        }
+
+        return ArticlePage(
+            articles = pages.flatten().distinctBy { it.id },
+            hasMore = pages.any { it.size >= PAGE_SIZE }
+        )
+    }
+
+    private suspend fun fetchArticles(url: String): List<DevToArticleDto> {
         return withContext(Dispatchers.IO) {
 
             val request = Request.Builder()
-                .url("https://dev.to/api/articles/latest?per_page=$PAGE_SIZE&page=$page")
+                .url(url)
                 .build()
 
             client.newCall(request).execute().use { response ->
