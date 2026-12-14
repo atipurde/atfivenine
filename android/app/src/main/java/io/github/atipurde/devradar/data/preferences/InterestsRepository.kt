@@ -12,12 +12,43 @@ private val Context.interestsDataStore by preferencesDataStore(
 )
 
 private val selectedInterestsKey = stringSetPreferencesKey("selected_interests")
+private val customInterestsKey = stringSetPreferencesKey("custom_interests")
+
+data class StoredInterests(
+    val selectedInterests: Set<String>,
+    val customInterests: Set<String>
+)
 
 class InterestsRepository(context: Context) {
     private val dataStore = context.applicationContext.interestsDataStore
 
-    val selectedInterests: Flow<Set<String>> = dataStore.data.map { preferences ->
-        preferences[selectedInterestsKey] ?: emptySet()
+    val interests: Flow<StoredInterests> = dataStore.data.map { preferences ->
+        StoredInterests(
+            selectedInterests = preferences[selectedInterestsKey] ?: emptySet(),
+            customInterests = preferences[customInterestsKey] ?: emptySet()
+        )
+    }
+
+    suspend fun addCustomInterest(tag: String) {
+        dataStore.edit { preferences ->
+            val customInterests = preferences[customInterestsKey] ?: emptySet()
+            val selectedInterests = preferences[selectedInterestsKey] ?: emptySet()
+
+            preferences[customInterestsKey] = customInterests + tag
+            preferences[selectedInterestsKey] = selectedInterests + tag
+        }
+    }
+
+    suspend fun removeCustomInterest(tag: String) {
+        dataStore.edit { preferences ->
+            val customInterests = preferences[customInterestsKey] ?: emptySet()
+            val selectedInterests = preferences[selectedInterestsKey] ?: emptySet()
+
+            if (tag in customInterests) {
+                preferences[customInterestsKey] = customInterests - tag
+                preferences[selectedInterestsKey] = selectedInterests - tag
+            }
+        }
     }
 
     suspend fun toggleInterest(interestId: String) {
