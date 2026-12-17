@@ -12,10 +12,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -23,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -84,9 +86,11 @@ fun FeedScreen(
                                     CircularProgressIndicator()
                                     Text(stringResource(R.string.feed_loading))
                                 }
+
                                 uiState.refreshError != null -> {
                                     FeedErrorMessage(uiState.refreshError, onRefresh)
                                 }
+
                                 else -> Text(stringResource(R.string.feed_empty))
                             }
                         }
@@ -113,12 +117,14 @@ fun FeedScreen(
                                 uiState.isLoadingMore -> CircularProgressIndicator()
                                 uiState.loadMoreError != null ->
                                     FeedErrorMessage(uiState.loadMoreError, onLoadMore)
+
                                 uiState.hasMore -> TextButton(
                                     onClick = onLoadMore,
                                     enabled = !uiState.isLoading && uiState.refreshError == null
                                 ) {
                                     Text(stringResource(R.string.feed_load_more))
                                 }
+
                                 else -> Text(
                                     text = stringResource(R.string.feed_end),
                                     style = MaterialTheme.typography.bodyMedium,
@@ -135,32 +141,44 @@ fun FeedScreen(
 
 @Composable
 private fun ArticleCard(article: DevToArticleDto, onClick: () -> Unit) {
-    OutlinedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        )
+    ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = stringResource(R.string.feed_source),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = article.title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
             )
-            Text(text = article.title, style = MaterialTheme.typography.titleLarge)
+
             article.description?.takeIf { it.isNotBlank() }?.let { description ->
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 3,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
+
             if (article.tags.isNotEmpty()) {
                 Text(
                     text = article.tags.joinToString("  ") { "#$it" },
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+
             Text(
                 text = stringResource(R.string.feed_open_article),
                 style = MaterialTheme.typography.labelLarge,
