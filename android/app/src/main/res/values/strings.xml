@@ -14,4 +14,21 @@
     <string name="feed_source">DEV Community</string>
     <string name="feed_open_article">Im Browser lesen</string>
     <string name="feed_open_error">Der Artikel konnte nicht im Browser geöffnet werden.</string>
+    <string name="interests_title">Deine Interessen</string>
+    <string name="interests_description">Wähle Tags aus, um passende Artikel im Feed zu sehen.</string>
+    <string name="interests_selected_count">%1$d Themen ausgewählt</string>
+    <string name="tags_search">Tags suchen</string>
+    <string name="tags_search_hint">Nach Name suchen, z. B. kotlin oder #testing.</string>
+    <string name="tags_invalid_custom">Eigene Tags dürfen nur a–z und 0–9 enthalten.</string>
+    <string name="tags_add_custom">#%1$s als eigenen Tag hinzufügen</string>
+    <string name="tags_selected_only">Nur ausgewählte</string>
+    <string name="tags_refresh">Tags aktualisieren</string>
+    <string name="tags_catalog_count">%1$d Tags im lokalen Katalog</string>
+    <string name="tags_loading">DEV.to-Tags werden gesammelt …</string>
+    <string name="tags_catalog_hint">Die Auswahl enthält den DEV.to-Katalog, Tags aus geladenen Artikeln und deine eigenen Tags. Fehlende Tags kannst du über die Suche hinzufügen.</string>
+    <string name="tags_network_error">Der Tag-Katalog konnte nicht vollständig geladen werden. Vorhandene Tags bleiben verfügbar.</string>
+    <string name="tags_data_error">Die Tag-Daten konnten nicht verarbeitet werden. Versuche es später erneut.</string>
+    <string name="tags_cache_error">Die Tags wurden geladen, konnten aber nicht lokal gespeichert werden.</string>
+    <string name="tags_no_matches">Keine passenden Tags in dieser Auswahl.</string>
+    <string name="tags_remove_custom">Entfernen</string>
 </resources>
