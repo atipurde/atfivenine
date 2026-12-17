@@ -18,6 +18,7 @@ class DevToApiClient(
 ) {
     companion object {
         const val PAGE_SIZE = 10
+        const val TAG_PAGE_SIZE = 1000
     }
 
     private val json = Json {
@@ -56,7 +57,14 @@ class DevToApiClient(
         )
     }
 
-    private suspend fun fetchArticles(url: String): List<DevToArticleDto> {
+    suspend fun fetchTags(page: Int = 1): List<DevToTagDto> {
+        require(page > 0) { "Page must be positive" }
+        return fetch("https://dev.to/api/tags?per_page=$TAG_PAGE_SIZE&page=$page")
+    }
+
+    private suspend fun fetchArticles(url: String): List<DevToArticleDto> = fetch(url)
+
+    private suspend inline fun <reified T> fetch(url: String): T {
         return withContext(Dispatchers.IO) {
 
             val request = Request.Builder()
@@ -74,7 +82,7 @@ class DevToApiClient(
                 val responseBody = response.body?.string()
                     ?: throw IOException("Leere API-Antwort")
 
-                json.decodeFromString<List<DevToArticleDto>>(
+                json.decodeFromString<T>(
                     responseBody
                 )
             }

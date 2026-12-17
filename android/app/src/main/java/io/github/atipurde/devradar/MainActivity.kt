@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.atipurde.devradar.ui.interests.InterestsScreen
 import io.github.atipurde.devradar.ui.interests.InterestsViewModel
+import io.github.atipurde.devradar.ui.interests.TagCatalogViewModel
 import io.github.atipurde.devradar.ui.theme.DevRadarTheme
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -72,6 +73,17 @@ class MainActivity : ComponentActivity() {
                 val trendsViewModel: TrendsViewModel = viewModel()
                 val trendsUiState by trendsViewModel.uiState.collectAsStateWithLifecycle()
                 var selectedTab by rememberSaveable { mutableStateOf(0) }
+                val tagCatalogViewModel: TagCatalogViewModel =
+                    viewModel(factory = TagCatalogViewModel.Factory)
+                val tagCatalog by tagCatalogViewModel.uiState.collectAsStateWithLifecycle()
+                val interestsListState = rememberLazyListState()
+                val observedTags = remember(feedUiState.articles) {
+                    feedUiState.articles.flatMap { it.tags }.toSet()
+                }
+
+                LaunchedEffect(selectedTab) {
+                    if (selectedTab == 1) tagCatalogViewModel.loadIfNeeded()
+                }
 
                 LaunchedEffect(
                     selectedTab,
@@ -210,7 +222,11 @@ class MainActivity : ComponentActivity() {
                                     customInterests = uiState.customInterests,
                                     onInterestToggle = interestsViewModel::toggleInterest,
                                     onAddCustomInterest = interestsViewModel::addCustomInterest,
-                                    onRemoveCustomInterest = interestsViewModel::removeCustomInterest
+                                    onRemoveCustomInterest = interestsViewModel::removeCustomInterest,
+                                    catalog = tagCatalog,
+                                    observedTags = observedTags,
+                                    onRefreshCatalog = tagCatalogViewModel::refresh,
+                                    listState = interestsListState
                                 )
                             }
                         }
