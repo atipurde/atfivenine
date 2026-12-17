@@ -33,7 +33,9 @@ import io.github.atipurde.devradar.ui.interests.TagCatalogViewModel
 import io.github.atipurde.devradar.ui.theme.DevRadarTheme
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
+import io.github.atipurde.devradar.ui.bookmarks.BookmarksScreen
+import io.github.atipurde.devradar.ui.bookmarks.BookmarksViewModel
 import androidx.compose.material3.Tab
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -68,6 +70,10 @@ class MainActivity : ComponentActivity() {
                 val feedViewModel: FeedViewModel = viewModel()
                 val feedUiState by feedViewModel.uiState.collectAsStateWithLifecycle()
                 val feedListState = rememberLazyListState()
+                val bookmarksViewModel: BookmarksViewModel =
+                    viewModel(factory = BookmarksViewModel.Factory)
+                val bookmarksUiState by bookmarksViewModel.uiState.collectAsStateWithLifecycle()
+                val bookmarksListState = rememberLazyListState()
                 val interestsViewModel: InterestsViewModel = viewModel()
                 val uiState by interestsViewModel.uiState.collectAsStateWithLifecycle()
                 val trendsViewModel: TrendsViewModel = viewModel()
@@ -104,8 +110,9 @@ class MainActivity : ComponentActivity() {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
-                        PrimaryTabRow(
+                        PrimaryScrollableTabRow(
                             selectedTabIndex = selectedTab,
+                            edgePadding = 0.dp,
                             modifier = Modifier.statusBarsPadding()
                         ) {
                             Tab(
@@ -122,6 +129,11 @@ class MainActivity : ComponentActivity() {
                                 selected = selectedTab == 2,
                                 onClick = { selectedTab = 2 },
                                 text = { Text("Trends") }
+                            )
+                            Tab(
+                                selected = selectedTab == 3,
+                                onClick = { selectedTab = 3 },
+                                text = { Text(stringResource(R.string.bookmarks_tab)) }
                             )
                         }
                     }
@@ -156,7 +168,19 @@ class MainActivity : ComponentActivity() {
                                     onRefresh = feedViewModel::refresh,
                                     onLoadMore = feedViewModel::loadMore,
                                     onOpenArticle = ::openArticle,
-                                    listState = feedListState
+                                    listState = feedListState,
+                                    bookmarks = bookmarksUiState,
+                                    onToggleBookmark = bookmarksViewModel::toggleBookmark,
+                                    onRetryBookmarks = bookmarksViewModel::retry
+                                )
+                            }
+                            selectedTab == 3 -> {
+                                BookmarksScreen(
+                                    uiState = bookmarksUiState,
+                                    onOpenArticle = ::openArticle,
+                                    onToggleBookmark = bookmarksViewModel::toggleBookmark,
+                                    onRetry = bookmarksViewModel::retry,
+                                    listState = bookmarksListState
                                 )
                             }
                             selectedTab == 2 -> {

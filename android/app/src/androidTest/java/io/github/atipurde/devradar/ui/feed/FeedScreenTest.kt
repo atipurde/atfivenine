@@ -3,6 +3,9 @@ package io.github.atipurde.devradar.ui.feed
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onNodeWithContentDescription
+import io.github.atipurde.devradar.ui.bookmarks.BookmarksUiState
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
@@ -119,6 +122,60 @@ class FeedScreenTest {
         compose.onNodeWithText("Article 30").assertIsDisplayed()
         restoration.emulateSavedInstanceStateRestore()
         compose.onNodeWithText("Article 30").assertIsDisplayed()
+    }
+
+    @Test
+    fun bookmarkButtonChangesSavedStateWithoutOpeningTheArticle() {
+        var openedUrl: String? = null
+        var toggles = 0
+        val bookmarks = mutableStateOf(BookmarksUiState(isLoading = false))
+        compose.setContent {
+            DevRadarTheme {
+                FeedScreen(
+                    uiState = FeedUiState(articles = listOf(article(1)), isLoading = false),
+                    onRefresh = {},
+                    onLoadMore = {},
+                    onOpenArticle = { openedUrl = it },
+                    bookmarks = bookmarks.value,
+                    onToggleBookmark = { selected ->
+                        toggles++
+                        bookmarks.value = bookmarks.value.copy(
+                            articles = if (bookmarks.value.articles.isEmpty()) listOf(selected) else emptyList()
+                        )
+                    }
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Lesezeichen für Article 1 speichern").performClick()
+        compose.onNodeWithContentDescription("Lesezeichen für Article 1 entfernen").assertIsDisplayed()
+        compose.runOnIdle {
+            assertEquals(1, toggles)
+            assertEquals(null, openedUrl)
+            assertEquals(listOf(article(1)), bookmarks.value.articles)
+        }
+        compose.onNodeWithContentDescription("Lesezeichen für Article 1 entfernen").performClick()
+        compose.onNodeWithContentDescription("Lesezeichen für Article 1 speichern").assertIsDisplayed()
+        compose.onNodeWithText("Article 1").performClick()
+        compose.runOnIdle {
+            assertEquals(2, toggles)
+            assertEquals("https://dev.to/article/1", openedUrl)
+        }
+    }
+
+    @Test
+    fun bookmarkButtonIsDisabledWhileStorageLoads() {
+        compose.setContent {
+            DevRadarTheme {
+                FeedScreen(
+                    uiState = FeedUiState(articles = listOf(article(1)), isLoading = false),
+                    onRefresh = {},
+                    onLoadMore = {},
+                    onOpenArticle = {},
+                    bookmarks = BookmarksUiState()
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Lesezeichen für Article 1 speichern").assertIsNotEnabled()
     }
 
     private fun article(id: Int) = DevToArticleDto(

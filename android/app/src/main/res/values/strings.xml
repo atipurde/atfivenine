@@ -31,4 +31,15 @@
     <string name="tags_cache_error">Die Tags wurden geladen, konnten aber nicht lokal gespeichert werden.</string>
     <string name="tags_no_matches">Keine passenden Tags in dieser Auswahl.</string>
     <string name="tags_remove_custom">Entfernen</string>
+    <string name="bookmarks_tab">Lesezeichen</string>
+    <string name="bookmarks_title">Deine Lesezeichen</string>
+    <string name="bookmarks_subtitle">Zuletzt gespeicherte Artikel stehen oben.</string>
+    <string name="bookmarks_count">%1$d Artikel gespeichert</string>
+    <string name="bookmarks_empty">Noch keine Lesezeichen. Tippe auf das Lesezeichen-Symbol an einem Artikel, um ihn hier zu speichern.</string>
+    <string name="bookmarks_loading">Lesezeichen werden geladen …</string>
+    <string name="bookmark_save">Lesezeichen für %1$s speichern</string>
+    <string name="bookmark_remove">Lesezeichen für %1$s entfernen</string>
+    <string name="bookmarks_load_error">Die gespeicherten Lesezeichen konnten nicht geladen werden.</string>
+    <string name="bookmarks_data_error">Die gespeicherten Lesezeichen konnten nicht gelesen werden. Deine Daten bleiben erhalten.</string>
+    <string name="bookmarks_save_error">Das Lesezeichen konnte nicht geändert werden. Bitte versuche es erneut.</string>
 </resources>
