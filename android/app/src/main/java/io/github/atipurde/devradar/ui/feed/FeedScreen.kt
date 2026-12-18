@@ -12,8 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -21,16 +19,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.atipurde.devradar.R
 import io.github.atipurde.devradar.data.remote.DevToArticleDto
 import io.github.atipurde.devradar.ui.theme.DevRadarTheme
+import io.github.atipurde.devradar.ui.bookmarks.BookmarksErrorMessage
+import io.github.atipurde.devradar.ui.bookmarks.BookmarksUiState
+import io.github.atipurde.devradar.ui.components.ArticleCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,8 +40,12 @@ fun FeedScreen(
     onLoadMore: () -> Unit,
     onOpenArticle: (String) -> Unit,
     modifier: Modifier = Modifier,
-    listState: LazyListState = rememberLazyListState()
+    listState: LazyListState = rememberLazyListState(),
+    bookmarks: BookmarksUiState = BookmarksUiState(),
+    onToggleBookmark: (DevToArticleDto) -> Unit = {},
+    onRetryBookmarks: () -> Unit = {}
 ) {
+    val bookmarkedIds = remember(bookmarks.articles) { bookmarks.articles.map { it.id }.toSet() }
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         PullToRefreshBox(
             isRefreshing = uiState.isLoading && uiState.articles.isNotEmpty(),
@@ -74,6 +78,11 @@ fun FeedScreen(
                     }
                 }
 
+                if (bookmarks.loadError != null || bookmarks.saveFailed) {
+                    item(key = "bookmark_error") {
+                        BookmarksErrorMessage(bookmarks, onRetryBookmarks)
+                    }
+                }
                 if (uiState.articles.isEmpty()) {
                     item(key = "status") {
                         Column(
@@ -106,7 +115,13 @@ fun FeedScreen(
                         key = { it.id },
                         contentType = { "article" }
                     ) { article ->
-                        ArticleCard(article = article, onClick = { onOpenArticle(article.url) })
+                        ArticleCard(
+                            article = article,
+                            isBookmarked = article.id in bookmarkedIds,
+                            bookmarkEnabled = bookmarks.canEdit && article.id !in bookmarks.pendingIds,
+                            onOpenArticle = { onOpenArticle(article.url) },
+                            onToggleBookmark = { onToggleBookmark(article) }
+                        )
                     }
                     item(key = "footer") {
                         Box(
@@ -135,55 +150,6 @@ fun FeedScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun ArticleCard(article: DevToArticleDto, onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = article.title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            article.description?.takeIf { it.isNotBlank() }?.let { description ->
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            if (article.tags.isNotEmpty()) {
-                Text(
-                    text = article.tags.joinToString("  ") { "#$it" },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.feed_open_article),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
         }
     }
 }
